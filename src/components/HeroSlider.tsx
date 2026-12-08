@@ -131,7 +131,7 @@ export default function HeroSlider({
   return (
     <section
       aria-label="Banner Utama"
-      className="relative bg-[#071933] text-white hero-viewport flex items-center overflow-hidden"
+      className="relative bg-[#071933] text-white min-h-[calc(100dvh-97px)] sm:min-h-[calc(100dvh-113px)] lg:min-h-[clamp(580px,calc(100dvh-113px),700px)] flex items-center overflow-hidden"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}

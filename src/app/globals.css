@@ -42,21 +42,3 @@ h3 {
 .animate-fadeIn {
   animation: fadeIn 0.35s ease-out both;
 }
-
-.hero-viewport {
-  min-height: calc(100svh - 97px);
-  min-height: calc(100dvh - 97px);
-}
-
-@media (min-width: 640px) {
-  .hero-viewport {
-    min-height: calc(100svh - 105px);
-    min-height: calc(100dvh - 105px);
-  }
-}
-
-@media (min-width: 1024px) {
-  .hero-viewport {
-    min-height: clamp(560px, calc(100dvh - 105px), 680px);
-  }
-}
