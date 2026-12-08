@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import AdminSidebar from '@/components/AdminSidebar';
 import AdminHeader from '@/components/AdminHeader';
+import ScrollToTop from '@/components/ScrollToTop';
 import AdminOnboardingTour, {
   ADMIN_TOUR_STEPS,
   OPEN_ADMIN_TOUR_EVENT,
@@ -156,6 +157,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           onClose={handleCloseTour}
         />
       )}
+
+      <ScrollToTop />
     </div>
   );
 }

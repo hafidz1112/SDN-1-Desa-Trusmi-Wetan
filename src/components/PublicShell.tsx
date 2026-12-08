@@ -4,6 +4,7 @@ import React from 'react';
 import { usePathname } from 'next/navigation';
 import Header from './Header';
 import Footer from './Footer';
+import ScrollToTop from './ScrollToTop';
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -18,6 +19,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       <Header />
       <main className="flex-1 bg-[#f8fafc]">{children}</main>
       <Footer />
+      <ScrollToTop />
     </div>
   );
 }

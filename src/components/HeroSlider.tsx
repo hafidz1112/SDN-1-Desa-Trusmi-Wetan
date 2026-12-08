@@ -131,7 +131,7 @@ export default function HeroSlider({
   return (
     <section
       aria-label="Banner Utama"
-      className="relative bg-[#071933] text-white min-h-[430px] sm:min-h-[500px] lg:min-h-[560px] flex items-center overflow-hidden"
+      className="relative bg-[#071933] text-white hero-viewport flex items-center overflow-hidden"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -159,9 +159,9 @@ export default function HeroSlider({
       {/* Content */}
       <div
         key={`slide-${current.id}-${activeIndex}`}
-        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 py-14 sm:py-20 lg:py-24 w-full"
+        className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-16 py-12 pb-20 sm:py-20 lg:py-24 lg:pb-28 w-full"
       >
-        <div className="max-w-2xl space-y-5 animate-fadeIn pb-8 sm:pb-4">
+        <div className="max-w-2xl space-y-5 animate-fadeIn">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold">
             <BadgeIcon className="w-3.5 h-3.5 text-amber-300 shrink-0" />
             <span>{current.badge}</span>
@@ -216,7 +216,7 @@ export default function HeroSlider({
           </button>
 
           {/* Bottom indicator bar (includes prev/next on mobile & tablet) */}
-          <div className="absolute bottom-5 inset-x-0 z-20 flex items-center justify-center gap-3">
+          <div className="absolute bottom-6 lg:bottom-14 inset-x-0 z-20 flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={prevSlide}
