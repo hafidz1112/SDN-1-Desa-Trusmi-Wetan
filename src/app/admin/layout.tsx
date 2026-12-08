@@ -1,9 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import AdminSidebar from '@/components/AdminSidebar';
 import AdminHeader from '@/components/AdminHeader';
+import AdminOnboardingTour, {
+  ADMIN_TOUR_STEPS,
+  OPEN_ADMIN_TOUR_EVENT,
+  TOUR_HIDE_AUTO_KEY,
+  TOUR_JUST_LOGGED_IN_KEY,
+  TOUR_SEEN_KEY,
+} from '@/components/AdminOnboardingTour';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -11,12 +18,36 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [adminUser, setAdminUser] = useState<{ nama: string; username: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStepIndex, setTourStepIndex] = useState(0);
 
   const isLoginPage = pathname === '/admin/login';
 
+  const handleCloseTour = useCallback((dontShowAgain: boolean) => {
+    setTourOpen(false);
+    try {
+      localStorage.setItem(TOUR_SEEN_KEY, '1');
+      if (dontShowAgain) {
+        localStorage.setItem(TOUR_HIDE_AUTO_KEY, '1');
+      } else {
+        localStorage.removeItem(TOUR_HIDE_AUTO_KEY);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleOpenTour = () => {
+      setTourStepIndex(0);
+      setTourOpen(true);
+    };
+    window.addEventListener(OPEN_ADMIN_TOUR_EVENT, handleOpenTour);
+    return () => window.removeEventListener(OPEN_ADMIN_TOUR_EVENT, handleOpenTour);
+  }, []);
+
   useEffect(() => {
     if (isLoginPage) {
-      setLoading(false);
       return;
     }
 
@@ -32,6 +63,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       .then((data) => {
         if (data && data.authenticated) {
           setAdminUser(data.user);
+          try {
+            const justLoggedIn = sessionStorage.getItem(TOUR_JUST_LOGGED_IN_KEY) === '1';
+            const hideAuto = localStorage.getItem(TOUR_HIDE_AUTO_KEY) === '1';
+            const hasSeen = localStorage.getItem(TOUR_SEEN_KEY) === '1';
+
+            if (justLoggedIn) {
+              sessionStorage.removeItem(TOUR_JUST_LOGGED_IN_KEY);
+              if (!hideAuto) {
+                setTourStepIndex(0);
+                setTourOpen(true);
+              }
+            } else if (!hasSeen && !hideAuto) {
+              setTourStepIndex(0);
+              setTourOpen(true);
+            }
+          } catch {
+            // Ignore storage access errors
+          }
         }
         setLoading(false);
       })
@@ -55,24 +104,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+  const activeTourStep = tourOpen ? ADMIN_TOUR_STEPS[tourStepIndex] : null;
+
   return (
     <div className="min-h-screen bg-slate-50 flex">
       {/* Desktop Sidebar */}
-      <div className="hidden lg:block w-64 flex-shrink-0">
-        <div className="fixed top-0 bottom-0 w-64 z-40">
-          <AdminSidebar />
+      <div className="hidden lg:block w-64 flex-shrink-0 print:hidden">
+        <div className="fixed top-0 bottom-0 w-64 z-50">
+          <AdminSidebar
+            highlightGroup={activeTourStep?.highlightGroup}
+            highlightHref={activeTourStep?.highlightHref}
+          />
         </div>
       </div>
 
       {/* Mobile Drawer Sidebar */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
           <div
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileSidebarOpen(false)}
           />
           <div className="relative flex-1 flex flex-col max-w-xs w-full bg-slate-900 z-50">
-            <AdminSidebar onCloseMobile={() => setMobileSidebarOpen(false)} />
+            <AdminSidebar
+              onCloseMobile={() => setMobileSidebarOpen(false)}
+              highlightGroup={activeTourStep?.highlightGroup}
+              highlightHref={activeTourStep?.highlightHref}
+            />
           </div>
         </div>
       )}
@@ -87,6 +145,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {children}
         </main>
       </div>
+
+      {/* Interactive Onboarding Tour Dialog */}
+      {tourOpen && (
+        <AdminOnboardingTour
+          isOpen={tourOpen}
+          stepIndex={tourStepIndex}
+          adminName={adminUser?.nama}
+          onStepChange={setTourStepIndex}
+          onClose={handleCloseTour}
+        />
+      )}
     </div>
   );
 }

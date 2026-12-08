@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import ImageWithFallback from '@/components/ImageWithFallback';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
+  BookOpen,
   Building2,
   Clock,
   UserCheck,
@@ -33,12 +34,29 @@ import {
 
 interface SidebarProps {
   onCloseMobile?: () => void;
+  highlightGroup?: string;
+  highlightHref?: string;
 }
 
-export default function AdminSidebar({ onCloseMobile }: SidebarProps) {
+export default function AdminSidebar({
+  onCloseMobile,
+  highlightGroup,
+  highlightHref,
+}: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const navContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!highlightGroup && !highlightHref) return;
+    const container = navContainerRef.current;
+    if (!container) return;
+    const target = container.querySelector('[data-tour-highlighted="true"]');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [highlightGroup, highlightHref]);
 
   useEffect(() => {
     fetch('/api/settings?type=identity')
@@ -63,6 +81,7 @@ export default function AdminSidebar({ onCloseMobile }: SidebarProps) {
       title: 'Utama',
       items: [
         { label: 'Ringkasan Dashboard', href: '/admin', icon: LayoutDashboard },
+        { label: 'Buku Panduan Admin', href: '/admin/panduan', icon: BookOpen },
       ],
     },
     {
@@ -148,36 +167,84 @@ export default function AdminSidebar({ onCloseMobile }: SidebarProps) {
       </div>
 
       {/* Navigation list */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-sm">
-        {navGroups.map((group, idx) => (
-          <div key={idx}>
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-3 mb-2">
-              {group.title}
-            </div>
-            <ul className="space-y-1">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={onCloseMobile}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all font-medium ${
-                        active
-                          ? 'bg-blue-600 text-white shadow-sm'
-                          : 'text-slate-400 hover:text-white hover:bg-slate-800'
-                      }`}
+      <div
+        ref={navContainerRef}
+        className="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-sm"
+      >
+        {navGroups.map((group, idx) => {
+          const isGroupHighlighted = highlightGroup === group.title;
+          return (
+            <div
+              key={idx}
+              data-tour-highlighted={isGroupHighlighted ? 'true' : undefined}
+              className={`transition-all duration-300 ${
+                isGroupHighlighted
+                  ? 'bg-blue-950/90 ring-2 ring-amber-400 rounded-xl p-2 -mx-1 shadow-lg shadow-amber-500/10'
+                  : ''
+              }`}
+            >
+              <div className="flex items-center justify-between px-3 mb-2">
+                <span
+                  className={`text-[11px] font-semibold uppercase tracking-wider ${
+                    isGroupHighlighted ? 'text-amber-300' : 'text-slate-500'
+                  }`}
+                >
+                  {group.title}
+                </span>
+                {isGroupHighlighted && (
+                  <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-extrabold uppercase tracking-wider">
+                    Fokus
+                  </span>
+                )}
+              </div>
+              <ul className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  const isItemHighlighted = highlightHref === item.href;
+                  return (
+                    <li
+                      key={item.href}
+                      data-tour-highlighted={isItemHighlighted ? 'true' : undefined}
                     >
-                      <Icon className={`w-4 h-4 flex-shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                      <Link
+                        href={item.href}
+                        onClick={onCloseMobile}
+                        className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg transition-all font-medium ${
+                          isItemHighlighted
+                            ? 'bg-amber-400/20 text-white ring-2 ring-amber-400 shadow-sm'
+                            : active
+                            ? 'bg-blue-600 text-white shadow-sm'
+                            : isGroupHighlighted
+                            ? 'text-blue-100 hover:text-white hover:bg-blue-900/60'
+                            : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        }`}
+                      >
+                        <span className="flex items-center gap-3 min-w-0">
+                          <Icon
+                            className={`w-4 h-4 flex-shrink-0 ${
+                              isItemHighlighted
+                                ? 'text-amber-300'
+                                : active
+                                ? 'text-white'
+                                : isGroupHighlighted
+                                ? 'text-amber-300/90'
+                                : 'text-slate-400'
+                            }`}
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {isItemHighlighted && (
+                          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </div>
 
       {/* Footer action */}

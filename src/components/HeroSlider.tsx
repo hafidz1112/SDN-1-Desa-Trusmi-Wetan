@@ -3,7 +3,14 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, Award, GraduationCap } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Award,
+  GraduationCap,
+  School,
+} from 'lucide-react';
 
 export interface HeroSlideItem {
   id?: number | string;
@@ -33,24 +40,24 @@ export default function HeroSlider({
   heroMediaUrl,
   slides,
 }: HeroSliderProps) {
-  const iconList = [Sparkles, GraduationCap, Award];
+  const iconList = [School, GraduationCap, Award];
 
   const effectiveSlides =
     slides && slides.length > 0
       ? slides.map((s, idx) => ({
           id: s.id ?? idx + 1,
-          badge: s.badge || 'Sekolah Dasar Negeri Unggulan & Berkarakter',
+          badge: s.badge || 'SDN 1 Trusmi Wetan',
           badgeIcon: iconList[idx % iconList.length],
-          title: s.title || 'Membentuk Generasi Cerdas, Berkarakter & Berprestasi',
+          title: s.title || 'Website Resmi SDN 1 Trusmi Wetan',
           subtitle:
             s.subtitle ||
-            'Di SDN 1 Trusmi Wetan, kami membina generasi muda yang berakhlak mulia, cerdas, berprestasi, dan berwawasan lingkungan melalui kurikulum yang menginspirasi.',
+            'Portal informasi pendidikan, kegiatan belajar, prestasi siswa, dan penerimaan murid baru SDN 1 Trusmi Wetan.',
           primaryBtn: {
-            text: s.primary_btn_text || 'PENDAFTARAN SPMB',
+            text: s.primary_btn_text || 'Informasi SPMB',
             href: s.primary_btn_href || '/spmb',
           },
           secondaryBtn: {
-            text: s.secondary_btn_text || 'JELAJAHI PROFIL',
+            text: s.secondary_btn_text || 'Profil Sekolah',
             href: s.secondary_btn_href || '/profil',
           },
           bgImage: s.bg_image || heroMediaUrl || null,
@@ -58,36 +65,14 @@ export default function HeroSlider({
       : [
           {
             id: 1,
-            badge: 'Sekolah Dasar Negeri Unggulan & Berkarakter',
-            badgeIcon: Sparkles,
-            title: heroTitle || 'Membentuk Generasi Cerdas, Berkarakter & Berprestasi',
+            badge: 'SDN 1 Trusmi Wetan, Cirebon',
+            badgeIcon: School,
+            title: heroTitle || 'Website Resmi SDN 1 Trusmi Wetan',
             subtitle:
               heroSubtitle ||
-              'Di SDN 1 Trusmi Wetan, kami membina generasi muda yang berakhlak mulia, cerdas, berprestasi, dan berwawasan lingkungan melalui kurikulum yang menginspirasi.',
-            primaryBtn: { text: 'PENDAFTARAN SPMB', href: '/spmb' },
-            secondaryBtn: { text: 'JELAJAHI PROFIL', href: '/profil' },
-            bgImage: heroMediaUrl,
-          },
-          {
-            id: 2,
-            badge: 'Penerimaan Peserta Didik Baru (SPMB 2026/2027)',
-            badgeIcon: GraduationCap,
-            title: 'Pintu Gerbang Menuju Masa Depan Anak Gemilang',
-            subtitle:
-              'Pendidikan dasar holistik dengan bimbingan pendidik tersertifikasi serta sarana prasarana ramah anak yang siap mendampingi tumbuh kembang anak didik.',
-            primaryBtn: { text: 'INFORMASI SPMB', href: '/spmb' },
-            secondaryBtn: { text: 'LIHAT FASILITAS', href: '/sarana-prasarana' },
-            bgImage: heroMediaUrl,
-          },
-          {
-            id: 3,
-            badge: 'Terakreditasi A • Kemendikbudristek RI',
-            badgeIcon: Award,
-            title: 'Mengukir Prestasi, Menumbuhkan Budi Pekerti',
-            subtitle:
-              'Aktif mencetak insan unggul di bidang akademik, keagamaan, dan seni kreasi dengan lingkungan belajar yang asri, aman, dan kondusif.',
-            primaryBtn: { text: 'LIHAT PRESTASI', href: '/prestasi' },
-            secondaryBtn: { text: 'HUBUNGI KAMI', href: '/hubungi-kami' },
+              'Portal informasi pendidikan dasar, kegiatan siswa, prestasi, dan pendaftaran murid baru di Kecamatan Plered, Kabupaten Cirebon.',
+            primaryBtn: { text: 'Informasi SPMB', href: '/spmb' },
+            secondaryBtn: { text: 'Profil Sekolah', href: '/profil' },
             bgImage: heroMediaUrl,
           },
         ];
@@ -97,7 +82,6 @@ export default function HeroSlider({
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
-  // If currentIndex is out of range when slides change
   const activeIndex = currentIndex >= effectiveSlides.length ? 0 : currentIndex;
 
   const prevSlide = useCallback(() => {
@@ -107,10 +91,6 @@ export default function HeroSlider({
   const nextSlide = useCallback(() => {
     setCurrentIndex((prev) => (prev === effectiveSlides.length - 1 ? 0 : prev + 1));
   }, [effectiveSlides.length]);
-
-  const goToSlide = (index: number) => {
-    setCurrentIndex(index);
-  };
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.targetTouches[0].clientX;
@@ -123,39 +103,25 @@ export default function HeroSlider({
   const handleTouchEnd = () => {
     if (touchStartX.current !== null && touchEndX.current !== null) {
       const distance = touchStartX.current - touchEndX.current;
-      const minSwipeDistance = 40;
-      if (distance > minSwipeDistance) {
-        nextSlide();
-      } else if (distance < -minSwipeDistance) {
-        prevSlide();
-      }
+      if (distance > 40) nextSlide();
+      else if (distance < -40) prevSlide();
     }
     touchStartX.current = null;
     touchEndX.current = null;
-    // Always make sure autoplay is active after touch interaction on mobile
     setIsPaused(false);
   };
 
-  // Only pause when real mouse hover is supported on desktop
   const handleMouseEnter = () => {
     if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
       setIsPaused(true);
     }
   };
 
-  const handleMouseLeave = () => {
-    setIsPaused(false);
-  };
-
-  // Automatic slide transition every 5 seconds
   useEffect(() => {
-    if (effectiveSlides.length <= 1) return;
-    if (isPaused) return;
-
+    if (effectiveSlides.length <= 1 || isPaused) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev === effectiveSlides.length - 1 ? 0 : prev + 1));
-    }, 5000);
-
+    }, 5500);
     return () => clearInterval(timer);
   }, [isPaused, effectiveSlides.length]);
 
@@ -164,62 +130,62 @@ export default function HeroSlider({
 
   return (
     <section
-      aria-label="Hero Carousel"
-      className="relative bg-[#071933] text-white min-h-[calc(100svh-90px)] min-h-[calc(100dvh-90px)] sm:min-h-[620px] lg:min-h-[680px] flex items-center overflow-hidden"
+      aria-label="Banner Utama"
+      className="relative bg-[#071933] text-white min-h-[430px] sm:min-h-[500px] lg:min-h-[560px] flex items-center overflow-hidden"
       onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Background Image / Gradient per slide */}
+      {/* Background */}
       <div className="absolute inset-0 z-0">
         {current.bgImage ? (
           <Image
-            key={current.bgImage + '_' + current.id}
+            key={`${current.bgImage}_${current.id}`}
             src={current.bgImage}
-            alt={current.title || 'Kampus SDN 1 Trusmi Wetan'}
+            alt={current.title || 'SDN 1 Trusmi Wetan'}
             fill
-            className="object-cover opacity-30 transition-opacity duration-700 ease-in-out"
+            className="object-cover opacity-35 transition-opacity duration-500"
             priority
             unoptimized
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071933] via-[#0d2f5e] to-[#051429] opacity-95" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#071933] via-[#0d2f5e] to-[#081d3d]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#071933]/95 via-[#0c2a54]/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#071933]/95 via-[#0b274d]/80 to-[#071933]/40" />
       </div>
 
-      {/* Main Slide Content with smooth transition key */}
+      {/* Content */}
       <div
         key={`slide-${current.id}-${activeIndex}`}
-        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-28 w-full flex flex-col justify-center min-h-[calc(100svh-90px)] min-h-[calc(100dvh-90px)] sm:min-h-0"
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 py-14 sm:py-20 lg:py-24 w-full"
       >
-        <div className="max-w-2xl space-y-4 sm:space-y-6 animate-fadeIn pb-10 sm:pb-0">
-          <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-blue-900/60 border border-blue-400/30 text-amber-300 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase shadow-sm">
-            <BadgeIcon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="leading-tight">{current.badge}</span>
+        <div className="max-w-2xl space-y-5 animate-fadeIn pb-8 sm:pb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold">
+            <BadgeIcon className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span>{current.badge}</span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl lg:text-6xl font-black font-serif text-white tracking-tight leading-[1.18] sm:leading-[1.14]">
+          <h1 className="text-2xl sm:text-4xl lg:text-[46px] font-extrabold text-white tracking-tight leading-[1.18]">
             {current.title}
           </h1>
 
-          <p className="text-xs sm:text-base text-blue-100/90 leading-relaxed max-w-xl font-normal">
+          <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed max-w-xl">
             {current.subtitle}
           </p>
 
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
+          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <Link
               href={current.primaryBtn.href}
-              className="px-5 py-3 sm:px-6 sm:py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs tracking-wider uppercase transition-all shadow-lg shadow-amber-500/25 inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition-colors shadow-sm inline-flex items-center justify-center gap-2"
             >
               <span>{current.primaryBtn.text}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href={current.secondaryBtn.href}
-              className="px-5 py-3 sm:px-6 sm:py-3.5 rounded-xl border-2 border-white/80 hover:bg-white/10 text-white font-black text-xs tracking-wider uppercase transition-all inline-flex items-center justify-center gap-2"
+              className="px-6 py-3 rounded-xl border border-white/50 hover:bg-white/10 text-white font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2"
             >
               <span>{current.secondaryBtn.text}</span>
               <ArrowRight className="w-4 h-4" />
@@ -228,44 +194,62 @@ export default function HeroSlider({
         </div>
       </div>
 
-      {/* Interactive Controls if more than 1 slide */}
+      {/* Controls */}
       {effectiveSlides.length > 1 && (
         <>
-          {/* Interactive Previous Arrow (Desktop & Tablet) */}
           <button
             type="button"
             onClick={prevSlide}
             aria-label="Slide sebelumnya"
-            className="hidden sm:flex absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 items-center justify-center w-11 h-11 rounded-full border border-white/30 bg-slate-900/40 text-white hover:bg-white/20 transition-all z-20 cursor-pointer shadow-md focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 items-center justify-center w-11 h-11 rounded-full border border-white/25 bg-slate-900/45 text-white hover:bg-white/20 transition-colors z-20 cursor-pointer"
           >
-            <ChevronLeft className="w-6 h-6" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
 
-          {/* Interactive Next Arrow (Desktop & Tablet) */}
           <button
             type="button"
             onClick={nextSlide}
             aria-label="Slide selanjutnya"
-            className="hidden sm:flex absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 items-center justify-center w-11 h-11 rounded-full border border-white/30 bg-slate-900/40 text-white hover:bg-white/20 transition-all z-20 cursor-pointer shadow-md focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="hidden lg:flex absolute right-5 top-1/2 -translate-y-1/2 items-center justify-center w-11 h-11 rounded-full border border-white/25 bg-slate-900/45 text-white hover:bg-white/20 transition-colors z-20 cursor-pointer"
           >
-            <ChevronRight className="w-6 h-6" />
+            <ChevronRight className="w-5 h-5" />
           </button>
 
-          {/* Interactive Indicator Dots */}
-          <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center space-x-2 sm:space-x-2.5 z-20">
-            {effectiveSlides.map((slide, idx) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => goToSlide(idx)}
-                aria-label={`Buka slide ${idx + 1}`}
-                className={`transition-all duration-300 rounded-full cursor-pointer focus:outline-none ${
-                  activeIndex === idx
-                    ? 'w-6 sm:w-8 h-2 bg-amber-400 shadow-sm'
-                    : 'w-2 sm:w-2.5 h-2 bg-white/40 hover:bg-white/70'
-                }`}
-              />
-            ))}
+          {/* Bottom indicator bar (includes prev/next on mobile & tablet) */}
+          <div className="absolute bottom-5 inset-x-0 z-20 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={prevSlide}
+              aria-label="Slide sebelumnya"
+              className="lg:hidden p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-2">
+              {effectiveSlides.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setCurrentIndex(idx)}
+                  aria-label={`Buka slide ${idx + 1}`}
+                  className={`transition-all duration-300 rounded-full cursor-pointer h-2 ${
+                    activeIndex === idx
+                      ? 'w-7 bg-amber-400'
+                      : 'w-2 bg-white/40 hover:bg-white/70'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={nextSlide}
+              aria-label="Slide selanjutnya"
+              className="lg:hidden p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </>
       )}

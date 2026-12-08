@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Trophy, ArrowLeft, Award, Calendar, User } from 'lucide-react';
+import { Trophy, ArrowLeft } from 'lucide-react';
 import ImageWithFallback from '@/components/ImageWithFallback';
 import { queryOne } from '@/lib/db';
 
@@ -33,36 +33,35 @@ export default async function DetailPrestasiPage({ params }: DetailPrestasiProps
   }
 
   return (
-    <div className="py-8 sm:py-16">
+    <div className="py-8 sm:py-12 lg:py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 border border-slate-200/90 shadow-sm">
+        <div className="space-y-4">
           <Link
             href="/prestasi"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1d4ed8] hover:underline mb-4 sm:mb-6 uppercase tracking-wider"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1d4ed8] hover:text-blue-900"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Daftar Prestasi</span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1 px-3 py-1 bg-amber-500 text-slate-950 text-xs font-black rounded-full uppercase">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-400 text-slate-950 text-xs font-bold rounded-lg">
               <Trophy className="w-3.5 h-3.5" />
               <span>Tingkat {item.tingkat || 'Sekolah'}</span>
             </span>
             {item.tahun && (
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs sm:text-sm font-medium text-slate-500">
                 Tahun {item.tahun}
               </span>
             )}
           </div>
 
-          <h1 className="text-xl sm:text-3xl font-black font-serif text-[#0f3b7a] leading-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0f3b7a] leading-tight">
             {item.nama_prestasi}
           </h1>
         </div>
 
-        {/* Featured Photo */}
-        <div className="relative w-full h-56 sm:h-80 md:h-96 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md bg-slate-100 border border-slate-200">
+        <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
           <ImageWithFallback
             src={item.foto_url}
             alt={item.nama_prestasi}
@@ -72,37 +71,44 @@ export default async function DetailPrestasiPage({ params }: DetailPrestasiProps
           />
         </div>
 
-        {/* Details Card (FR-PUB-030) */}
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
             Rincian Kejuaraan
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div className="p-4 bg-slate-50 rounded-xl">
-              <span className="text-xs text-slate-400 font-semibold uppercase block">Nama Peraih</span>
-              <span className="font-bold text-slate-800 text-base mt-1 block">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <dt className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                Nama Peraih
+              </dt>
+              <dd className="font-bold text-slate-900 text-sm sm:text-base mt-1">
                 {item.peraih || 'Siswa SDN 1 Trusmi Wetan'}
-              </span>
+              </dd>
             </div>
-            <div className="p-4 bg-slate-50 rounded-xl">
-              <span className="text-xs text-slate-400 font-semibold uppercase block">Tingkat Penyelenggaraan</span>
-              <span className="font-bold text-slate-800 text-base mt-1 block">
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <dt className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                Tingkat Penyelenggaraan
+              </dt>
+              <dd className="font-bold text-slate-900 text-sm sm:text-base mt-1">
                 {item.tingkat || 'Sekolah'}
-              </span>
+              </dd>
             </div>
-            <div className="p-4 bg-slate-50 rounded-xl">
-              <span className="text-xs text-slate-400 font-semibold uppercase block">Tahun Perolehan</span>
-              <span className="font-bold text-slate-800 text-base mt-1 block">
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <dt className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                Tahun Perolehan
+              </dt>
+              <dd className="font-bold text-slate-900 text-sm sm:text-base mt-1">
                 {item.tahun || '-'}
-              </span>
+              </dd>
             </div>
-            <div className="p-4 bg-slate-50 rounded-xl">
-              <span className="text-xs text-slate-400 font-semibold uppercase block">Pemberi Penghargaan</span>
-              <span className="font-bold text-slate-800 text-base mt-1 block">
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+              <dt className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                Penyelenggara
+              </dt>
+              <dd className="font-bold text-slate-900 text-sm sm:text-base mt-1">
                 Dinas Pendidikan / Panitia Lomba
-              </span>
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
       </div>
     </div>

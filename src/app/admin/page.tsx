@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Sparkles,
   ExternalLink,
+  BookOpen,
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -61,6 +62,13 @@ export default function AdminDashboardPage() {
             >
               <PlusCircle className="w-3.5 h-3.5" />
               Tulis Berita Baru
+            </Link>
+            <Link
+              href="/admin/panduan"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-xl shadow-sm transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Buku Panduan Admin
             </Link>
           </div>
         </div>

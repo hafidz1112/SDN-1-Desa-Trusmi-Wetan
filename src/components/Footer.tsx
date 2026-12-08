@@ -3,36 +3,58 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ImageWithFallback from '@/components/ImageWithFallback';
-import { MapPin, Mail, Clock, ChevronRight, UserCheck, MessageSquare } from 'lucide-react';
+import {
+  MapPin,
+  Mail,
+  Clock,
+  ChevronRight,
+  UserCheck,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
 
 export default function Footer() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [namaSekolah, setNamaSekolah] = useState('SDN 1 TRUSMI WETAN');
+  const [namaSekolah, setNamaSekolah] = useState('SDN 1 Trusmi Wetan');
   const [npsn, setNpsn] = useState('20215577');
   const [akreditasi, setAkreditasi] = useState('A');
+  const [alamat, setAlamat] = useState(
+    'Desa Trusmi Wetan, Kec. Plered, Kabupaten Cirebon, Jawa Barat 45154'
+  );
+  const [kepalaSekolah, setKepalaSekolah] = useState('Hj. Marpuah, S.Pd.');
+  const [emailPublik, setEmailPublik] = useState('sdn1trusmiwetan@gmail.com');
+  const [whatsapp, setWhatsapp] = useState('6281234567890');
+  const [telepon, setTelepon] = useState('');
 
   useEffect(() => {
-    fetch('/api/settings?type=identity')
+    fetch('/api/settings?type=all')
       .then((res) => res.json())
       .then((data) => {
-        if (data && data.success && data.data?.identity) {
-          if (data.data.identity.logo_url) setLogoUrl(data.data.identity.logo_url);
-          if (data.data.identity.nama_sekolah) setNamaSekolah(data.data.identity.nama_sekolah);
-          if (data.data.identity.npsn) setNpsn(data.data.identity.npsn);
-          if (data.data.identity.akreditasi) setAkreditasi(data.data.identity.akreditasi);
-        }
+        if (!data?.success || !data.data) return;
+        const { identity, profile, contact } = data.data;
+        if (identity?.logo_url) setLogoUrl(identity.logo_url);
+        if (identity?.nama_sekolah) setNamaSekolah(identity.nama_sekolah);
+        if (identity?.npsn) setNpsn(identity.npsn);
+        if (identity?.akreditasi) setAkreditasi(identity.akreditasi);
+        if (identity?.alamat) setAlamat(identity.alamat);
+        if (profile?.nama_kepala_sekolah) setKepalaSekolah(profile.nama_kepala_sekolah);
+        if (contact?.email_publik) setEmailPublik(contact.email_publik);
+        if (contact?.whatsapp) setWhatsapp(contact.whatsapp);
+        if (contact?.telepon_publik) setTelepon(contact.telepon_publik);
       })
       .catch(() => {});
   }, []);
 
+  const waClean = whatsapp.replace(/[^0-9]/g, '');
+
   return (
-    <footer className="bg-[#081d3d] text-blue-100/90 pt-10 sm:pt-16 pb-6 sm:pb-8 border-t border-blue-900/40">
+    <footer className="bg-[#081d3d] text-blue-100/90 pt-12 sm:pt-16 pb-8 border-t border-blue-900/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 mb-8 sm:mb-12">
-          {/* Identity & Social */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 pb-10">
+          {/* Identitas */}
           <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-xl p-1.5 border border-white/20 shadow-sm flex items-center justify-center relative overflow-hidden flex-shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-white rounded-xl p-1.5 border border-white/20 shadow-xs flex items-center justify-center relative overflow-hidden shrink-0">
                 <ImageWithFallback
                   src={logoUrl || '/images/logo.svg'}
                   fallbackSrc="/images/logo.svg"
@@ -41,165 +63,149 @@ export default function Footer() {
                   className="object-contain p-0.5"
                 />
               </div>
-              <div>
-                <span className="block text-base sm:text-lg font-black text-white font-serif tracking-tight leading-none">
+              <div className="min-w-0">
+                <span className="block text-base font-extrabold text-white tracking-tight leading-tight">
                   {namaSekolah}
                 </span>
-                <span className="block text-[11px] sm:text-xs font-semibold text-amber-400 mt-1 uppercase tracking-wider">
-                  NPSN: {npsn} • Akreditasi {akreditasi}
+                <span className="block text-xs font-medium text-amber-300 mt-0.5">
+                  NPSN {npsn} | Akreditasi {akreditasi}
                 </span>
               </div>
             </div>
-            <p className="text-xs text-blue-200/80 leading-relaxed">
-              Membentuk generasi peserta didik yang berakhlak mulia, cerdas, berprestasi, dan berkarakter unggul di Kabupaten Cirebon.
+
+            <p className="text-sm text-blue-200/80 leading-relaxed">
+              Portal informasi resmi sekolah dasar negeri di Desa Trusmi Wetan, Kecamatan Plered, Kabupaten Cirebon.
             </p>
-            <div className="flex items-center space-x-3 pt-2">
-              <a
-                href="https://wa.me/6281234567890"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-blue-950 hover:bg-emerald-600 hover:text-white flex items-center justify-center text-blue-200 transition-colors border border-blue-800/50"
-                aria-label="WhatsApp SDN 1 Trusmi Wetan"
-                title="Hubungi via WhatsApp"
-              >
-                <MessageSquare className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-              </a>
-              <a
-                href="mailto:sdn1trusmiwetan@gmail.com"
-                className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-blue-950 hover:bg-amber-500 hover:text-slate-950 flex items-center justify-center text-blue-200 transition-colors border border-blue-800/50"
-                aria-label="Email SDN 1 Trusmi Wetan"
-                title="Kirim Email"
-              >
-                <Mail className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-              </a>
+
+            <div className="flex items-center gap-2.5 pt-1">
+              {waClean && (
+                <a
+                  href={`https://wa.me/${waClean}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-950 hover:bg-emerald-600 text-blue-100 hover:text-white text-xs font-semibold transition-colors border border-blue-800/60"
+                  aria-label="WhatsApp Resmi Sekolah"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+              {emailPublik && (
+                <a
+                  href={`mailto:${emailPublik}`}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-950 hover:bg-amber-400 text-blue-100 hover:text-slate-950 text-xs font-semibold transition-colors border border-blue-800/60"
+                  aria-label="Email Resmi Sekolah"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>Email</span>
+                </a>
+              )}
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Profil & Akademik */}
           <div>
-            <h3 className="text-white font-bold text-xs uppercase tracking-widest mb-4 pb-2 border-b border-blue-800/60 inline-block text-amber-400">
-              Tautan Cepat
+            <h3 className="text-amber-300 font-bold text-xs uppercase tracking-wider mb-4 pb-2 border-b border-blue-800/60 inline-block">
+              Profil &amp; Akademik
             </h3>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link href="/profil" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Profil &amp; Sambutan Kepala Sekolah</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/identitas" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Identitas &amp; Akreditasi Sekolah</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/kelas-guru" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Rombel &amp; Tenaga Pendidik</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/sarana-prasarana" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Fasilitas &amp; Sarana Prasarana</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/ekstrakurikuler" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Kegiatan Ekstrakurikuler</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/spmb" className="hover:text-amber-300 text-amber-400 font-bold transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-amber-400" />
-                  <span>Portal SPMB 2026/2027</span>
-                </Link>
-              </li>
+            <ul className="space-y-2.5 text-sm">
+              {[
+                { href: '/profil', label: 'Profil & Visi Misi' },
+                { href: '/identitas', label: 'Identitas & Akreditasi' },
+                { href: '/kelas-guru', label: 'Kelas & Dewan Guru' },
+                { href: '/sarana-prasarana', label: 'Sarana & Prasarana' },
+                { href: '/ekstrakurikuler', label: 'Ekstrakurikuler' },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 text-blue-100/85"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Information & Academics */}
+          {/* Informasi Publik */}
           <div>
-            <h3 className="text-white font-bold text-xs uppercase tracking-widest mb-4 pb-2 border-b border-blue-800/60 inline-block text-amber-400">
+            <h3 className="text-amber-300 font-bold text-xs uppercase tracking-wider mb-4 pb-2 border-b border-blue-800/60 inline-block">
               Informasi Publik
             </h3>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link href="/berita" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Warta &amp; Berita Terkini</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/kegiatan" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Agenda Kegiatan Sekolah</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/prestasi" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Etalase Prestasi Siswa</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/galeri" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Galeri &amp; Dokumentasi Visual</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/spmb" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3 h-3 text-blue-400" />
-                  <span>Program Bantuan PIP / KIP</span>
-                </Link>
-              </li>
+            <ul className="space-y-2.5 text-sm">
+              {[
+                { href: '/spmb', label: 'Pendaftaran Murid Baru (SPMB)', highlight: true },
+                { href: '/berita', label: 'Berita & Pengumuman' },
+                { href: '/kegiatan', label: 'Kegiatan Sekolah' },
+                { href: '/prestasi', label: 'Prestasi Siswa' },
+                { href: '/galeri', label: 'Galeri Dokumentasi' },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={`hover:text-amber-300 transition-colors inline-flex items-center gap-1.5 ${
+                      item.highlight ? 'text-amber-300 font-semibold' : 'text-blue-100/85'
+                    }`}
+                  >
+                    <ChevronRight
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        item.highlight ? 'text-amber-300' : 'text-blue-400'
+                      }`}
+                    />
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Contact Details */}
+          {/* Kantor Sekolah */}
           <div>
-            <h3 className="text-white font-bold text-xs uppercase tracking-widest mb-4 pb-2 border-b border-blue-800/60 inline-block text-amber-400">
+            <h3 className="text-amber-300 font-bold text-xs uppercase tracking-wider mb-4 pb-2 border-b border-blue-800/60 inline-block">
               Kantor Sekolah
             </h3>
-            <ul className="space-y-3 text-xs text-blue-100/80">
+            <ul className="space-y-3 text-sm text-blue-100/85">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span>Desa Trusmi Wetan, Kec. Plered, Kab. Cirebon, Jawa Barat 45154</span>
+                <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-1" />
+                <span className="leading-relaxed">{alamat}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <UserCheck className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="font-semibold text-white">Kepala Sekolah: Hj. Marpuah, S.Pd.</span>
+                <span className="font-medium text-white">{kepalaSekolah}</span>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>sdn1trusmiwetan@gmail.com</span>
-              </li>
+              {telepon && (
+                <li className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>{telepon}</span>
+                </li>
+              )}
+              {emailPublik && (
+                <li className="flex items-center gap-2.5 min-w-0">
+                  <Mail className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="break-all">{emailPublik}</span>
+                </li>
+              )}
               <li className="flex items-center gap-2.5">
                 <Clock className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Senin - Sabtu: 07.00 - 12.10 WIB</span>
+                <span>Senin - Sabtu, 07.00 - 12.10 WIB</span>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom copyright */}
-        <div className="pt-8 border-t border-blue-900/40 text-xs text-blue-300/60 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p>
-            &copy; 2026 SDN 1 Trusmi Wetan. Seluruh Hak Cipta Dilindungi.
-          </p>
-          <div className="flex items-center space-x-4 text-[11px]">
+        {/* Bottom bar */}
+        <div className="pt-6 border-t border-blue-900/50 text-xs text-blue-200/70 flex flex-col sm:flex-row justify-between items-center gap-4">
+          <p>&copy; {new Date().getFullYear()} {namaSekolah}. Seluruh hak cipta dilindungi.</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link href="/hubungi-kami" className="hover:text-amber-300 transition-colors">
               Peta Lokasi
             </Link>
-            <span>•</span>
             <Link href="/spmb" className="hover:text-amber-300 transition-colors">
               Persyaratan SPMB
             </Link>
-            <span>•</span>
-            <Link href="/admin/login" className="hover:text-amber-300 transition-colors font-medium">
+            <Link href="/admin/login" className="hover:text-amber-300 transition-colors font-semibold text-blue-100">
               Portal Admin
             </Link>
           </div>

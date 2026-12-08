@@ -21,7 +21,7 @@ export default function AdminHeader({ onToggleSidebar, adminName = 'Pak Niko Rin
   };
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40">
+    <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40 print:hidden">
       <div className="flex items-center space-x-3">
         <button
           onClick={onToggleSidebar}
